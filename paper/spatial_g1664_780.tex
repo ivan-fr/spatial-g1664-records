@@ -24,13 +24,13 @@ and a Lean-Certified Asymptotic Lower Bound $\Omega(390^{|V|/6}) = \Omega(2.7029
 \maketitle
 
 \begin{abstract}
-We construct an exact small-integer squared edge-length witness for the $10$-vertex, $24$-edge minimally rigid spatial graph $G_{1664}$ (graph code $4894450217603$, containing a $K_4$ base and admitting $c_3(G_{1664}) = 1664$ complex embeddings modulo $SE(3)$) with an exact integer tetrahedron base $p_0 = (0,0,0)$, $p_1 = (180,0,0)$, $p_2 = (108,887,0)$, $p_3 = (62,150,141)$ and all $24$ squared edge lengths in $[5{,}603,\; 2{,}404{,}740]$. We prove unconditionally in Lean~4.36.0 (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) that this witness admits at least \textbf{780} pairwise distinct real embeddings in $\mathbb{R}^3$ modulo $SE(3)$ (\textbf{390} per orientation of the $K_4$ base), and that every single embedding is \textbf{minimally infinitesimally rigid} (both infinitesimally rigid and edge-independent).
+We construct an exact small-integer squared edge-length witness for the $10$-vertex, $24$-edge minimally rigid spatial graph $G_{1664}$ (graph encoding $4894450217603$ with $c_3(G_{1664}) = 1664$ complex embeddings modulo $SE(3)$, tabulated in the $K_4$-fan family of Grasegger, Koutschan, and Tsigaridas~\cite{GKT2020}) with an exact integer tetrahedron base $p_0 = (0,0,0)$, $p_1 = (180,0,0)$, $p_2 = (108,887,0)$, $p_3 = (62,150,141)$ and all $24$ squared edge lengths in $[5{,}603,\; 2{,}404{,}740]$. We prove unconditionally in Lean~4.36.0 (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) that this witness admits at least \textbf{780} pairwise distinct real embeddings in $\mathbb{R}^3$ modulo $SE(3)$ (\textbf{390} per orientation of the $K_4$ base), and that every single embedding is \textbf{minimally infinitesimally rigid} (both infinitesimally rigid and edge-independent).
 
-Gluing $k$ copies of $G_{1664}$ along their shared rigid $K_4$ tetrahedron yields a family of $(6k+4)$-vertex, $(18k+6)$-edge spatial graphs $\mathrm{FanG}_{1664}(k)$ (satisfying $|E| + 6 = 3|V|$) with at least $2 \cdot 390^k$ pairwise distinct, Lean-certified minimally infinitesimally rigid real embeddings in $\mathbb{R}^3$ modulo $SE(3)$. This establishes a new unconditional asymptotic lower bound of
+Gluing $k$ copies of $G_{1664}$ along their shared rigid $K_4$ tetrahedron yields a family of $(6k+4)$-vertex, $(18k+6)$-edge spatial graphs $\mathrm{FanG}_{1664}(k)$ (satisfying $|E| + 6 = 3|V|$) with at least $2 \cdot 390^k$ pairwise distinct, Lean-certified minimally infinitesimally rigid real embeddings in $\mathbb{R}^3$ modulo $SE(3)$. This establishes an improved unconditional asymptotic lower bound of
 \[
   \Omega\!\left(390^{|V|/6}\right) \approx \Omega\!\left(2.7029879^{|V|}\right),
 \]
-strictly improving both the published $2018\text{--}2023$ record $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$ of Bartzos, Emiris, Legerský, and Tsigaridas and our prior Lean-certified $G_{160}$ record $\Omega(144^{|V|/5}) \approx \Omega(2.70192^{|V|})$. Our discovery combines a generalized degree-$d$ coupler-preserving line-stabbing lemma ($d \ge 4$) with $24$-dimensional safe-cone Dietmaier continuation and Chebyshev chamber inflation; formal certification uses a pure-polynomial, zero-calculus quadratic Banach--Krawczyk contraction proof over $\mathbb{R}^{18}$ paired with $O(N)$ sorted-coordinate separation.
+strictly improving both the published $2018\text{--}2023$ bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$ of Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2023} and our prior Lean-certified $G_{160}$ bound $\Omega(144^{|V|/5}) \approx \Omega(2.70192^{|V|})$~\cite{Besevic2026G160}. Although the numerical gain over $G_{160}$ is modest ($+0.04\%$) and this witness realizes only $46.9\%$ ($780/1664$) of the complex embeddings (compared with $90.0\%$ on $G_{160}$), it demonstrates that $10$-vertex graphs already surpass the $8$-vertex bound well below half of their complex ceiling, leaving substantial headroom toward $2.9^n\text{--}3.07^n$. Formal certification uses a pure-polynomial, zero-calculus quadratic Banach--Krawczyk contraction proof over $\mathbb{R}^{18}$ paired with $O(N)$ sorted-coordinate separation.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -39,7 +39,7 @@ A classical problem in distance geometry and algebraic rigidity theory asks for 
 
 On $8$ vertices, Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2023} realized $132$ of the $160$ complex embeddings of $G_{160}$ (a $K_3$-based graph), yielding the long-standing asymptotic lower bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$. In our prior work~\cite{Besevic2026G160}, we realized $144/160$ embeddings of $G_{160}$ with a Lean-certified exact Heron witness, advancing the bound to $\Omega(144^{|V|/5}) \approx \Omega(2.701920^{|V|})$.
 
-Going further requires breaking out of $8$-vertex graphs into $10$-vertex $K_4$-based graphs with higher complex ceilings. In particular, the $10$-vertex, $24$-edge graph $G_{1664}$ (encoded as $4894450217603$ in the $63$-fan family of~\cite{GKT2020,Grasegger2025}) has $c_3(G_{1664}) = 1664$ complex $SE(3)$ embeddings ($832$ extensions per orientation of its $K_4$ base) and complex asymptotic ceiling $832^{1/6} \approx 3.06681$. Realizing more than $144^{6/5} \approx 389.08$ extensions per $K_4$ orientation — i.e., at least $390$ fixed-$K_4$ real extensions ($780$ total $SE(3)$ embeddings) — strictly surpasses the $G_{160}$ record.
+Going further requires breaking out of $8$-vertex graphs into $10$-vertex graphs with higher complex ceilings. In particular, the $10$-vertex, $24$-edge graph $G_{1664}$ — whose binary upper-triangular adjacency encoding $4894450217603$ (bit index $\binom{j}{2} + i$ for $0 \le i < j < 10$) and exact complex $3\text{D}$-Laman count $c_3(G_{1664}) = 1664$ were established by Grasegger, Koutschan, and Tsigaridas~\cite[Table~\texttt{table:enc:fan\_3d} and Table~\texttt{table:bounds3d}]{GKT2020} (and revisited in the $63$-fan tables of Grasegger~\cite[Table~\texttt{tab:bounds3d}]{Grasegger2025}) — contains a $K_4$ subgraph, admits $832$ complex extensions per orientation of its $K_4$ base, and has complex $K_4$-fan growth ceiling $832^{1/6} \approx 3.06681$. Realizing more than $144^{6/5} \approx 389.08$ extensions per $K_4$ orientation — i.e., at least $390$ fixed-$K_4$ real extensions ($780$ total $SE(3)$ embeddings) — strictly surpasses the $G_{160}$ bound. This paper is the direct sequel to~\cite{Besevic2026G160}.
 
 \begin{theorem}[Main Theorem — Formalized in Lean~4.36.0]
 \label{thm:main}
@@ -140,6 +140,37 @@ Layer & Scope & Certified Metric & Time \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Discussion: Reality Ratio, Progression from $G_{160}$, and Open Headroom}
+
+Table~\ref{tab:progression} places the present $G_{1664}$ witness alongside the prior $8$-vertex $G_{160}$ bounds and higher-ceiling graphs cataloged by Grasegger, Koutschan, and Tsigaridas~\cite{GKT2020} and Grasegger~\cite{Grasegger2025}.
+
+\begin{table}[h]
+\centering\small
+\caption{Progression of real $3\text{D}$ asymptotic lower bounds and complex ceilings from~\cite{GKT2020,Grasegger2025}.}
+\label{tab:progression}
+\smallskip
+\begin{tabular}{@{}llccrrrr@{}}
+\toprule
+Work & Graph & $|V|$ & Base & Real / Complex & Reality & Real Rate & Complex Ceiling \\
+\midrule
+Bartzos et al.~\cite{BELT2018,BELT2021} & $G_{160}$ & $8$ & $K_3$ & $132 / 160$ & $82.5\%$ & $2.65532$ & $2.75946$ \\
+Besevic~\cite{Besevic2026G160} & $G_{160}$ & $8$ & $K_3$ & $144 / 160$ & $90.0\%$ & $2.70192$ & $2.75946$ \\
+\textbf{This work (sequel)} & $G_{1664}$ & $10$ & $K_4$ & $\mathbf{780 / 1664}$ & $\mathbf{46.9\%}$ & $\mathbf{2.70299}$ & $3.06681$ \\
+\midrule
+Open target~\cite{GKT2020} & $G_{448}$ & $9$ & $K_4$ & — / $448$ & — & — & $2.95155$ \\
+Open target~\cite{GKT2020} & $G_{640}$ ($J_{51}$) & $9$ & $K_3$ & — / $640$ & — & — & $2.93560$ \\
+Open target~\cite{GKT2020} & $G_{2560}$ ($J_{17}$) & $10$ & $K_3$ & — / $2560$ & — & — & $3.06826$ \\
+Open target~\cite{Grasegger2025} & $G_{54272}$ (icosa.) & $12$ & $K_3$ & — / $54272$ & — & — & $3.35787$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two honest caveats deserve emphasis:
+\begin{enumerate}
+  \item \textbf{Modest numerical margin over $G_{160}$.} While the jump from Bartzos et al.\ ($2.65532$) to $G_{160}$ ($2.70192$) was $+1.75\%$, the further step from $G_{160}$ to $G_{1664}$ ($2.70299$) is $+0.04\%$ (at the fourth decimal place).
+  \item \textbf{Non-optimality and wide headroom.} Our $G_{1664}$ witness realizes less than half of the complex roots ($780/1664 = 46.9\%$), far below the $90.0\%$ reality rate achieved on $G_{160}$. It is therefore best viewed as a proof of concept showing that $10$-vertex graphs already overtake $8$-vertex graphs well below $50\%$ reality, rather than an optimized ceiling for $G_{1664}$. Pushing reality to $75\text{--}90\%$ on $G_{1664}$, $G_{2560}$ (gyroelongated square bipyramid $J_{17}$, $|\mathrm{Aut}| = 16$), or the $12$-vertex icosahedron $G_{54272}$ ($|\mathrm{Aut}| = 120$) would advance the real asymptotic base into the $2.90\text{--}3.25$ range; developing global chamber-escaping continuation methods capable of reaching those high-reality chambers remains the central open computational challenge.
+\end{enumerate}
 
 \begin{thebibliography}{9}
 \bibitem{AsimowRoth1978}
