@@ -12,13 +12,13 @@ Gluing $k$ copies of $G_{1664}$ along their shared rigid $K_4$ tetrahedron yield
 
 $$\Omega\!\left(390^{|V|/6}\right) \approx \Omega\!\left(2.7029879^{|V|}\right),$$
 
-strictly surpassing both the published 2018–2023 bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$ (Bartzos–Emiris–Legerský–Tsigaridas) and our prior Lean-certified $G_{160}$ bound $\Omega(144^{|V|/5}) \approx \Omega(2.70192^{|V|})$ ([DOI 10.5281/zenodo.24747112](https://doi.org/10.5281/zenodo.24747112)).
+strictly surpassing both the published 2018–2022 bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$ (Bartzos–Emiris–Legerský–Tsigaridas) and our prior Lean-certified $G_{160}$ bound $\Omega(144^{|V|/5}) \approx \Omega(2.70192^{|V|})$ ([DOI 10.5281/zenodo.24747112](https://doi.org/10.5281/zenodo.24747112)).
 
 ## Progression & Open Headroom
 
 | Source | Graph | $|V|$ | Base | Real / Complex $SE(3)$ | Reality | Real Growth Rate | Complex Ceiling |
 |---|---|---:|---|---|---:|---:|---:|
-| Bartzos et al. (2018–2023) | $G_{160}$ | 8 | $K_3$ | $132 / 160$ | 82.5% | $2.65532$ | $2.75946$ |
+| Bartzos et al. (2018–2022) | $G_{160}$ | 8 | $K_3$ | $132 / 160$ | 82.5% | $2.65532$ | $2.75946$ |
 | Besevic ([`spatial-g160-records`](https://github.com/ivan-fr/spatial-g160-records)) | $G_{160}$ | 8 | $K_3$ | $144 / 160$ | 90.0% | $2.70192$ | $2.75946$ |
 | **This repository** | **$G_{1664}$** | **10** | **$K_4$** | **$780 / 1664$** | **46.9%** | **$2.70299$** | **$3.06681$** |
 | Open target (Grasegger et al. 2020) | $G_{2560}$ ($J_{17}$) | 10 | $K_3$ | — / $2560$ | — | — | $3.06826$ |

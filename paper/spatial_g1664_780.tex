@@ -30,14 +30,14 @@ Gluing $k$ copies of $G_{1664}$ along their shared rigid $K_4$ tetrahedron yield
 \[
   \Omega\!\left(390^{|V|/6}\right) \approx \Omega\!\left(2.7029879^{|V|}\right),
 \]
-strictly improving both the published $2018\text{--}2023$ bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$ of Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2023} and our prior Lean-certified $G_{160}$ bound $\Omega(144^{|V|/5}) \approx \Omega(2.70192^{|V|})$~\cite{Besevic2026G160}. Although the numerical gain over $G_{160}$ is modest ($+0.04\%$) and this witness realizes only $46.9\%$ ($780/1664$) of the complex embeddings (compared with $90.0\%$ on $G_{160}$), it demonstrates that $10$-vertex graphs already surpass the $8$-vertex bound well below half of their complex ceiling, leaving substantial headroom toward $2.9^n\text{--}3.07^n$. Formal certification uses a pure-polynomial, zero-calculus quadratic Banach--Krawczyk contraction proof over $\mathbb{R}^{18}$ paired with $O(N)$ sorted-coordinate separation.
+strictly improving both the published $2018\text{--}2022$ bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$ of Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2022} and our prior Lean-certified $G_{160}$ bound $\Omega(144^{|V|/5}) \approx \Omega(2.70192^{|V|})$~\cite{Besevic2026G160}. Although the numerical gain over $G_{160}$ is modest ($+0.04\%$) and this witness realizes only $46.9\%$ ($780/1664$) of the complex embeddings (compared with $90.0\%$ on $G_{160}$), it demonstrates that $10$-vertex graphs already surpass the $8$-vertex bound well below half of their complex ceiling, leaving substantial headroom toward $2.9^n\text{--}3.07^n$. Formal certification uses a pure-polynomial, zero-calculus quadratic Banach--Krawczyk contraction proof over $\mathbb{R}^{18}$ paired with $O(N)$ sorted-coordinate separation.
 \end{abstract}
 
 \section{Introduction and Main Results}
 
 A classical problem in distance geometry and algebraic rigidity theory asks for the maximum number of pairwise distinct real embeddings (modulo direct rigid motions $SE(3)$) of a minimally rigid ($3$-Laman / Maxwell-sparse) graph $G = (V, E)$ with $|E| = 3|V| - 6$ in $\mathbb{R}^3$. Grasegger, Koutschan, and Tsigaridas~\cite{GKT2020} established sharp complex embedding counts $c_3(G)$ and introduced $K_3$-fan and $K_4$-fan gluing constructions to translate high-multiplicity small graphs into exponential asymptotic lower bounds $\Omega(\alpha^{|V|})$ on the maximum number of real embeddings.
 
-On $8$ vertices, Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2023} realized $132$ of the $160$ complex embeddings of $G_{160}$ (a $K_3$-based graph), yielding the long-standing asymptotic lower bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$. In our prior work~\cite{Besevic2026G160}, we realized $144/160$ embeddings of $G_{160}$ with a Lean-certified exact Heron witness, advancing the bound to $\Omega(144^{|V|/5}) \approx \Omega(2.701920^{|V|})$.
+On $8$ vertices, Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2022} realized $132$ of the $160$ complex embeddings of $G_{160}$ (a $K_3$-based graph), yielding the long-standing asymptotic lower bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$. In our prior work~\cite{Besevic2026G160}, we realized $144/160$ embeddings of $G_{160}$ with a Lean-certified exact Heron witness, advancing the bound to $\Omega(144^{|V|/5}) \approx \Omega(2.701920^{|V|})$.
 
 Going further requires breaking out of $8$-vertex graphs into $10$-vertex graphs with higher complex ceilings. In particular, the $10$-vertex, $24$-edge graph $G_{1664}$ — whose binary upper-triangular adjacency encoding $4894450217603$ (bit index $\binom{j}{2} + i$ for $0 \le i < j < 10$) and exact complex $3\text{D}$-Laman count $c_3(G_{1664}) = 1664$ were established by Grasegger, Koutschan, and Tsigaridas~\cite[Table~\texttt{table:enc:fan\_3d} and Table~\texttt{table:bounds3d}]{GKT2020} (and revisited in the $63$-fan tables of Grasegger~\cite[Table~\texttt{tab:bounds3d}]{Grasegger2025}) — contains a $K_4$ subgraph, admits $832$ complex extensions per orientation of its $K_4$ base, and has complex $K_4$-fan growth ceiling $832^{1/6} \approx 3.06681$. Realizing more than $144^{6/5} \approx 389.08$ extensions per $K_4$ orientation — i.e., at least $390$ fixed-$K_4$ real extensions ($780$ total $SE(3)$ embeddings) — strictly surpasses the $G_{160}$ bound. This paper is the direct sequel to~\cite{Besevic2026G160}.
 
@@ -177,13 +177,13 @@ Two honest caveats deserve emphasis:
 L.~Asimow and B.~Roth, \emph{The rigidity of graphs}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{245} (1978), 279--289.
 
 \bibitem{BELT2018}
-E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas, \emph{On the maximal number of real embeddings of spatial minimally rigid graphs}, Proc.\ ISSAC 2018, ACM, pp.~55--62, arXiv:1805.00441.
+E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas, \emph{On the maximal number of real embeddings of spatial minimally rigid graphs}, Proc.\ ISSAC 2018, ACM, pp.~55--62, DOI: \texttt{10.1145/3208976.3208994}, arXiv:1802.05860.
 
 \bibitem{BELT2021}
-E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas, \emph{On the maximal number of real embeddings of spatial minimally rigid graphs}, J.\ Symbolic Comput.\ \textbf{102} (2021), 189--208.
+E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas, \emph{On the maximal number of real embeddings of minimally rigid graphs in $\mathbb{R}^2$, $\mathbb{R}^3$ and $S^2$}, J.\ Symbolic Comput.\ \textbf{102} (2021), 189--208, DOI: \texttt{10.1016/j.jsc.2019.10.015}, arXiv:1811.12800.
 
-\bibitem{Bartzos2023}
-E.~Bartzos, \emph{Algebraic and geometric aspects of distance geometry and rigidity theory}, PhD thesis, National and Kapodistrian University of Athens, 2023.
+\bibitem{Bartzos2022}
+E.~Bartzos, \emph{Bounds on the maximal number of graph embeddings}, Ph.D.\ thesis, National and Kapodistrian University of Athens, 2022, HAL \texttt{tel-04307206}.
 
 \bibitem{Besevic2026G160}
 I.~Besevic, \emph{Spatial $G_{160}$: 144 minimally rigid real embeddings in $\mathbb{R}^3$ and asymptotic lower bound $\Omega(2.70192^{|V|})$}, Zenodo (2026), DOI: \texttt{10.5281/zenodo.24747112}.
