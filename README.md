@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/ivan-fr/spatial-g1664-records/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/spatial-g1664-records/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue)](lean/SpatialG1664.lean)
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF-red)](paper/spatial_g1664_780.pdf)
+[![Unified Paper PDF](https://img.shields.io/badge/Unified_Paper-PDF-red)](paper/spatial_3d_lower_bounds.pdf)
 
-> **Companion / sequel to [`spatial-g160-records`](https://github.com/ivan-fr/spatial-g160-records)** ([DOI 10.5281/zenodo.24747112](https://doi.org/10.5281/zenodo.24747112)). Together, the two repositories document the Lean-certified progression $132^{1/5} \approx 2.65532 \;\to\; 144^{1/5} \approx 2.70192$ ($G_{160}$, 8 vertices) $\;\to\; 390^{1/6} \approx 2.70299$ ($G_{1664}$, 10 vertices).
+> **Unified Paper ([`paper/spatial_3d_lower_bounds.pdf`](paper/spatial_3d_lower_bounds.pdf)):** Consolidates both stages of this work — Stage 1 on $G_{160}$ ([`spatial-g160-records`](https://github.com/ivan-fr/spatial-g160-records), [DOI 10.5281/zenodo.24747112](https://doi.org/10.5281/zenodo.24747112), $144/160 \implies 2.70192^{|V|}$) and Stage 2 on $G_{1664}$ (this repository, $780/1664 \implies 2.70299^{|V|}$) — including the $4\text{D}$ sphere-stabbing coupler move and both unconditional Lean 4.36.0 pure-kernel certification engines. (The standalone $G_{1664}$ note remains archived at [`paper/spatial_g1664_780.pdf`](paper/spatial_g1664_780.pdf).)
 
 An exact small-integer squared edge-length witness (exact integer $K_4$ base tetrahedron, all $24$ squared edge lengths in $[5{,}603,\; 2{,}404{,}740]$) for the $10$-vertex, $24$-edge minimally rigid spatial graph $G_{1664}$ (graph encoding `4894450217603`, $c_3(G_{1664}) = 1664$ from Grasegger–Koutschan–Tsigaridas 2020, `arXiv:1710.08237`, Table `table:enc:fan_3d`; also tabulated in Grasegger 2025, `arXiv:2502.04736`, Table `tab:bounds3d`) achieving **780** pairwise distinct, **Lean-certified minimally infinitesimally rigid** real embeddings in $\mathbb{R}^3$ modulo $SE(3)$ (**390** per $K_4$-base orientation).
 

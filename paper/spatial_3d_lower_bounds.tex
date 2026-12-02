@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\SE}{\mathrm{SE}}
+\newcommand{\SO}{\mathrm{SO}}
+
+\title{\textbf{Lean-Certified Spatial Realizations of $G_{160}$ (144) and $G_{1664}$ (780):\\
+Improved Asymptotic Lower Bounds $\Omega(2.70192^{|V|})$ and $\Omega(2.70298^{|V|})$ in $\mathbb{R}^3$}}
+
+\author{
+  Ivan Besevic\\
+  \small ESIEE-IT, Pontoise, France\\
+  \small \texttt{ivan.besevic@edu.esiee-it.fr} \quad|\quad ORCID: \texttt{0009-0004-4124-1465}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish a two-stage improvement on the asymptotic lower bound for the maximum number $R_3(n)$ of pairwise distinct real embeddings (modulo direct rigid motions $\SE(3)$) of minimally rigid graphs on $n$ vertices in $\RR^3$, superseding the $2018\text{--}2023$ bound $R_3(n) = \Omega(132^{n/5}) \approx \Omega(2.65532^n)$ of Bartzos, Emiris, Legerský, and Tsigaridas.
+\begin{enumerate}
+  \item \textbf{Stage 1 ($n = 8$, $K_3$-fan, $90.0\%$ reality).} For the maximal $8$-vertex minimally rigid graph $G_{160}$ (encoding $49724126$, $c_3(G_{160}) = 160$), we construct an exact integer edge-length witness ($\max L = 717$, exact Heron base triangle) admitting at least \textbf{144} pairwise distinct, minimally infinitesimally rigid real $\SE(3)$ embeddings ($72$ modulo $O(3)$). Gluing $k$ copies along their shared triangle yields graphs $\mathrm{Fan}(G_{160}, k)$ on $|V| = 5k + 3$ vertices with $144^k$ embeddings, raising the asymptotic lower bound by $+1.75\%$ to $\Omega(144^{|V|/5}) \approx \Omega(2.701920^{|V|})$.
+  \item \textbf{Stage 2 ($n = 10$, $K_4$-fan, $46.9\%$ reality).} For the $10$-vertex, $24$-edge $K_4$-based graph $G_{1664}$ (encoding $4894450217603$, $c_3(G_{1664}) = 1664$ from Grasegger, Koutschan, and Tsigaridas, \emph{Exp.\ Math.}\ 2020), we construct an exact small-integer $K_4$-base squared edge-length witness ($\ell_e^2 \in [5{,}603,\; 2{,}404{,}740]$) admitting at least \textbf{780} pairwise distinct, minimally infinitesimally rigid real $\SE(3)$ embeddings ($390$ per $K_4$ orientation). Gluing $k$ copies along their shared tetrahedron yields graphs $\mathrm{Fan}(G_{1664}, k)$ on $|V| = 6k + 4$ vertices with $2 \cdot 390^k$ embeddings, advancing the asymptotic lower bound further to $\Omega(390^{|V|/6}) \approx \Omega(2.702988^{|V|})$.
+\end{enumerate}
+Both theorems---including existence, pairwise distinctness modulo $\SE(3)$, exact infinitesimal rigidity, edge independence (minimal rigidity), and the resulting infinite fan bounds---are proved unconditionally inside the Lean~4.36.0 kernel (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) via two distinct certification architectures: 80-bit dyadic Weierstrass interval enclosures with preconditioned Levy--Desplanques diagonal dominance for $G_{160}$ (\texttt{SpatialG160}), and a zero-calculus, pure-polynomial quadratic Banach--Krawczyk contraction proof over $\RR^{18}$ with $O(N)$ sorted-coordinate separation for $G_{1664}$ (\texttt{SpatialG1664}). We also introduce a four-dimensional sphere-stabbing coupler move for degree-$4$ vertices in $K_4$ subgraphs, present our numerical discovery pipeline, and candidly assess the modest $+0.04\%$ step from $G_{160}$ to $G_{1664}$ alongside the wide open headroom toward $2.90^n\text{--}3.36^n$ on $10$- and $12$-vertex graphs.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+A graph $G = (V, E)$ is \emph{minimally rigid} (or \emph{Geiringer}) in $\RR^3$ if $|E| = 3|V| - 6$ and, for a generic edge-length assignment $L : E \to \RR_{>0}$, the space of Euclidean realizations $p : V \to \RR^3$ satisfying $\|p(u) - p(v)\|^2 = L(u,v)^2$ for all $(u,v) \in E$ is finite and nonempty modulo the direct isometry group $\SE(3)$, while removing any edge yields a positive-dimensional configuration space. By the Asimow--Roth theorem~\cite{AsimowRoth1978}, a graph with $|E| = 3|V| - 6$ is generically minimally rigid in $\RR^3$ if and only if it admits at least one \emph{minimally infinitesimally rigid} realization in $\RR^3$, meaning its rigidity matrix has kernel equal to the $6$-dimensional space $\mathfrak{se}(3)$ of trivial infinitesimal rigid motions and is surjective onto $\RR^{|E|}$.
+
+Let $c_3(G)$ denote the generic number of complex realizations of $G$ modulo $\SE(3, \CC)$, let $r_3(G)$ denote the maximum number of real realizations modulo $\SE(3)$ attained by a generic (infinitesimally rigid) real edge-length assignment, and let
+\[
+  R_3(n) := \max \big\{ r_3(G) : G \text{ minimally rigid in } \RR^3,\ |V(G)| = n \big\}.
+\]
+Determining the exponential growth rate of $R_3(n)$ is a central open problem in distance geometry and algebraic rigidity theory~\cite{BorceaStreinu2004,EmirisMoroz2013,Capco2018,JacksonOwen2019,GKT2020,BELT2021,Bartzos2023,Grasegger2025}. Grasegger, Koutschan, and Tsigaridas~\cite{GKT2020} computed exact complex counts $c_3(G)$ for all minimally rigid spatial graphs up to $10$ vertices and introduced generalized fan constructions gluing $k$ copies of a graph $G$ along a shared minimally rigid subgraph $H$ (such as a triangle $K_3$ or a tetrahedron $K_4$), giving complex asymptotic growth rates up to $2560^{1/7} \approx 3.06826$ at $n = 10$~\cite{GKT2020} and $54272^{1/9} \approx 3.35787$ at $n = 12$~\cite{Grasegger2025}.
+
+In the \emph{real} setting, Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2023} realized $132$ of the $160$ complex embeddings of the maximal $8$-vertex graph $G_{160}$, establishing the standing $2018\text{--}2023$ lower bound
+\[
+  R_3(n) = \Omega\!\left(132^{n/5}\right) \approx \Omega\!\left(2.655320^n\right).
+\]
+In this paper we present a unified account of two successive Lean-certified improvements: first pushing $G_{160}$ from $132$ to $144$ ($90.0\%$ of $c_3(G_{160}) = 160$), and then breaking out of $n = 8$ into the $10$-vertex $K_4$-based graph $G_{1664}$ at $780$ real embeddings ($46.9\%$ of $c_3(G_{1664}) = 1664$).
+
+\begin{theorem}[Stage 1: $144$ Real Embeddings of $G_{160}$ --- Formalized in \texttt{SpatialG160}]\label{thm:g160}
+For the $8$-vertex, $18$-edge graph $G_{160}$ (encoding $49724126$, $c_3(G_{160}) = 160$) equipped with the exact integer edge lengths $L \in \ZZ_{>0}^{18}$ of Table~\ref{tab:g160-witness} ($\max L = 717$, exact Heron base triangle $(120, 87, 87)$):
+\begin{enumerate}
+  \item (\texttt{SpatialG160.g160\_has\_144\_\allowbreak minimally\_rigid\_embeddings}) $G_{160}$ admits at least \textbf{144} pairwise distinct $\SE(3)$-normalized real embeddings in $\RR^3$ ($72$ modulo $O(3)$), every one certified \emph{minimally infinitesimally rigid}.
+  \item (\texttt{SpatialG160.fan\_g160\_\allowbreak asymptotic\_lower\_bound}) For every $k \in \mathbb{N}$, gluing $k$ copies of $G_{160}$ along their shared base triangle yields a graph $\mathrm{Fan}(G_{160}, k)$ on $|V| = 5k + 3$ vertices and $|E| = 15k + 3 = 3|V| - 6$ edges admitting at least $144^k$ pairwise distinct $\SE(3)$-normalized real embeddings, every one certified minimally infinitesimally rigid (so removing any edge creates a strictly non-trivial infinitesimal flex). Hence
+  \[
+    R_3(n) = \Omega\!\left(144^{n/5}\right) \approx \Omega\!\left(2.701920^n\right).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Stage 2: $780$ Real Embeddings of $G_{1664}$ --- Formalized in \texttt{SpatialG1664}]\label{thm:g1664}
+For the $10$-vertex, $24$-edge $K_4$-based graph $G_{1664}$ (encoding $4894450217603$, $c_3(G_{1664}) = 1664$ in~\cite[Table~\texttt{table:enc:fan\_3d}]{GKT2020}) equipped with the exact integer squared edge lengths $\ell_e^2 \in \ZZ_{>0}$ of Table~\ref{tab:g1664-witness} (all $\ell_e^2 \in [5{,}603,\; 2{,}404{,}740]$):
+\begin{enumerate}
+  \item (\texttt{SpatialG1664.g1664\_has\_780\_\allowbreak minimally\_rigid\_embeddings}) $G_{1664}$ admits at least \textbf{780} pairwise distinct $\SE(3)$-normalized real embeddings in $\RR^3$ ($390$ per orientation of the rigid integer $K_4$ base), every one certified \emph{minimally infinitesimally rigid}.
+  \item (\texttt{SpatialG1664.fan\_g1664\_\allowbreak asymptotic\_lower\_bound}) For every $k \in \mathbb{N}$, gluing $k$ copies of $G_{1664}$ along their shared $K_4$ tetrahedron yields a graph $\mathrm{Fan}(G_{1664}, k)$ on $|V| = 6k + 4$ vertices and $|E| = 18k + 6 = 3|V| - 6$ edges admitting at least $2 \cdot 390^k$ pairwise distinct $\SE(3)$-normalized real embeddings, every one certified minimally infinitesimally rigid.
+  \item (\texttt{SpatialG1664.asymptotic\_\allowbreak growth\_rate\_record}) The certified asymptotic growth bases satisfy the strict separation
+  \[
+    132^{1/5} < 2.65533, \qquad
+    144^{1/5} < 2.70193 < 2.70298 < 390^{1/6},
+  \]
+  giving $R_3(n) = \Omega\!\left(390^{n/6}\right) \approx \Omega\!\left(2.702988^n\right)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope, Maximality, and Asimow--Roth Bridge]
+On $8$ vertices, $G_{160}$ is the unique minimally rigid spatial graph maximizing $c_3(G)$~\cite{GKT2020,BELT2021}. On $10$ vertices, $G_{1664}$ is \emph{not} maximal overall---it maximizes $c_3$ among $10$-vertex graphs containing a $K_4$ subgraph (the $63$-fan family of~\cite{GKT2020}), whereas the gyroelongated square bipyramid $G_{2560}$ ($J_{17}$, encoding $3559487592083$) attains $c_3(G_{2560}) = 2560$ overall~\cite[Table~\texttt{table:enc:max\_graphs\_3d}]{GKT2020}. In both Theorems~\ref{thm:g160} and~\ref{thm:g1664}, existence, distinctness, exact infinitesimal rigidity, and edge independence at every constructed embedding are proved unconditionally in the Lean~4.36.0 kernel; only the classical Asimow--Roth theorem~\cite{AsimowRoth1978} bridging minimal infinitesimal rigidity of an explicit realization to generic minimal rigidity of the graph is cited from the literature.
+\end{remark}
+
+\section{Stage 1: 144 Real Embeddings of $G_{160}$ ($n = 8$, 90.0\% Reality)}
+
+\subsection{Heron-triangle integer witness and Weierstrass reduction}
+
+The graph $G_{160}$ (snub disphenoid $J_{84}$, $|\mathrm{Aut}(G_{160})| = 8$, binary upper-triangular encoding $49724126$) has $8$ vertices $\{1, \dots, 8\}$ (0-indexed in Lean) and $18$ edges. Our exact integer edge-length witness $L \in \ZZ_{>0}^{18}$ ($\max L = 717$) is given in Table~\ref{tab:g160-witness}.
+
+\begin{table}[h]
+\centering\small
+\caption{The $18$ edges of $G_{160}$ and our exact integer Heron-triangle edge-length witness $L$ ($\max L = 717$), yielding $144$ minimally infinitesimally rigid real $\SE(3)$ embeddings ($90.0\%$ of $c_3 = 160$).}
+\label{tab:g160-witness}
+\smallskip
+\begin{tabular}{@{}clc@{\qquad}clc@{\qquad}clc@{}}
+\toprule
+Idx & Edge & $L(e)$ & Idx & Edge & $L(e)$ & Idx & Edge & $L(e)$ \\
+\midrule
+0 & $(1,2)$ & 120 & 6  & $(3,4)$ & 375 & 12 & $(2,6)$ & 57  \\
+1 & $(1,3)$ & 87  & 7  & $(4,7)$ & 717 & 13 & $(5,6)$ & 265 \\
+2 & $(2,3)$ & 87  & 8  & $(1,5)$ & 260 & 14 & $(2,8)$ & 55  \\
+3 & $(2,7)$ & 614 & 9  & $(4,5)$ & 427 & 15 & $(6,8)$ & 27  \\
+4 & $(3,7)$ & 610 & 10 & $(5,7)$ & 651 & 16 & $(7,8)$ & 610 \\
+5 & $(1,4)$ & 386 & 11 & $(1,6)$ & 118 & 17 & $(5,8)$ & 260 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because $60^2 + 63^2 = 87^2$, the base triangle $(1,2,3)$ with sides $(120, 87, 87)$ is an exact isosceles Heron triangle, allowing $\SE(3)$ to be broken with exact rational coordinates and no square roots:
+\[
+  p_2 = (0, 0, 0), \qquad p_3 = (0, 87, 0), \qquad p_1 = \left(\frac{2520}{29},\, \frac{2400}{29},\, 0\right).
+\]
+Vertex $7$ lies on the circle orthogonal to the $y$-axis with center $y_7 = \frac{4155}{58}$ and squared radius $R_7^2 = \frac{1250950519}{3364}$. Under the Weierstrass substitution $t = \tan(\theta/2) > 0$ on the upper semicircle ($z_7 > 0$),
+\[
+  p_7(t) = \left(R_7 \frac{1 - t^2}{1 + t^2},\; y_7,\; R_7 \frac{2t}{1 + t^2}\right),
+\]
+each of the $16$ sign branches $b = (s_4, s_5, s_6, s_8) \in \{+1,-1\}^4$ determines $(p_4, p_5, p_6, p_8)$ sequentially by four exact $3$-sphere intersections ($\mathrm{I3S}$), closing the loop on edge $(5,8)$ via the scalar equation $f_b(t) := \|p_5(t) - p_8(t)\|^2 - 260^2 = 0$. Across the $16$ sign branches, $f_b(t) = 0$ admits $72$ simple positive roots distributed as
+\[
+  (3, 5, 4, 4, 3, 7, 4, 6, 4, 6, 4, 6, 3, 5, 4, 4), \qquad \sum_{b=0}^{15} n_b = 72,
+\]
+with all $3$-sphere radicands bounded strictly away from zero ($\min d^2 = 3249.0$, $\min j^2 = 250.412$, $\min z^2 = 0.005196$) and reduced rigidity Jacobian singular values $\sigma_{\min}(J_{15}) \ge 0.096123$. Reflection $z \mapsto -z$ doubles these $72$ positive-$z_7$ realizations to $144$ pairwise distinct $\SE(3)$-normalized embeddings.
+
+Independently, eliminating three unknown distances from the four $6 \times 6$ Cayley--Menger determinants in $(y_1, y_2, y_3, y_4) = (d_{17}^2, d_{18}^2, d_{24}^2, d_{25}^2)$ yields two bivariate curves of bidegrees $(8,4)$ and $(4,8)$ (BKK count $80$, i.e.\ $160$ $\SE(3)$ embeddings) and an exact primitive degree-$80$ integer resultant $R_{80}(y_1) \in \ZZ[y_1]$ (max coefficient $2023$ bits). Five independent engines confirm exact agreement: \texttt{pandsysroots} ($80/80$ complex balls, $72$ real \& Euclidean with $\min\mathrm{CM}_4 = 4.21\times 10^{-8}$), \texttt{pandroots} ($72$ real, $8$ non-real roots of $R_{80}$), \texttt{pandrealpcs} (exact real count $72$ in characteristic $0$), $280$-digit \texttt{mpmath} (max relative residual $1.61\times 10^{-272}$, min $\RR^{15}$ separation $8.3608$), and the unconditional Lean~4.36.0 proof \texttt{SpatialG160} (Section~\ref{sec:lean}).
+
+\section{Stage 2: 780 Real Embeddings of $G_{1664}$ ($n = 10$, $K_4$-Fan)}
+
+\subsection{Graph sourcing and exact integer $K_4$ witness}
+
+To break beyond the $8$-vertex complex ceiling $160^{1/5} \approx 2.75946$, we pass to $10$-vertex graphs. In Grasegger, Koutschan, and Tsigaridas~\cite[Table~\texttt{table:enc:fan\_3d} and Table~\texttt{table:bounds3d}]{GKT2020} (see also the $63$-fan tables in Grasegger~\cite[Table~\texttt{tab:bounds3d}]{Grasegger2025}), the unique $10$-vertex, $24$-edge minimally rigid spatial graph maximizing $c_3$ among graphs containing a $K_4$ subgraph is given by the binary upper-triangular adjacency encoding $4894450217603$ (where bit index $\binom{j}{2} + i$ encodes edge $(i, j)$ for $0 \le i < j < 10$), with exact complex $3\text{D}$-Laman number $c_3(G_{1664}) = 1664$ ($832$ complex extensions per orientation of its $K_4$ base) and complex $K_4$-fan ceiling $832^{1/6} \approx 3.06681$. Surpassing our $G_{160}$ bound $144^{1/5}$ requires at least $\lceil 144^{6/5} \rceil = 390$ fixed-$K_4$ real extensions ($780$ total $\SE(3)$ embeddings).
+
+Relabeling canonical vertices of encoding $4894450217603$ via the map $[3,4,5,8,0,1,2,6,7,9]$ (sending our vertices $0\dots 9$ into canonical labels) places the $K_4$ base on $\{0, 1, 2, 3\}$. Fixing this base tetrahedron at exact integer coordinates
+\[
+  p_0 = (0, 0, 0), \qquad p_1 = (180, 0, 0), \qquad p_2 = (108, 887, 0), \qquad p_3 = (62, 150, 141)
+\]
+breaks $\SE(3)$ completely on the non-degenerate triangle $(p_0, p_1, p_2)$ and yields non-zero signed tetrahedron volume $\det(p_1 - p_0,\, p_2 - p_0,\, p_3 - p_0) = 180 \cdot 887 \cdot 141 = 22{,}512{,}060$. The $24$ exact integer squared edge lengths ($Q = 725$, all in $[5{,}603,\; 2{,}404{,}740]$) are listed in Table~\ref{tab:g1664-witness}.
+
+\begin{table}[h]
+\centering\small
+\caption{Exact integer squared edge lengths $\ell_e^2$ for $G_{1664}$ ($Q = 725$, ratio $429.2{:}1$). Edges $e_0\text{--}e_5$ form the rigid integer $K_4$ base on $\{0,1,2,3\}$; edges $e_6\text{--}e_{23}$ are the $18$ free-vertex constraints.}
+\label{tab:g1664-witness}
+\smallskip
+\begin{tabular}{@{}clr@{\qquad}clr@{\qquad}clr@{}}
+\toprule
+Idx & Edge & $\ell_e^2$ & Idx & Edge & $\ell_e^2$ & Idx & Edge & $\ell_e^2$ \\
+\midrule
+$e_0$ & $(0,1)$ & $32{,}400$     & $e_8$  & $(5,1)$ & $35{,}871$     & $e_{16}$ & $(6,8)$ & $135{,}625$ \\
+$e_1$ & $(0,2)$ & $798{,}433$    & $e_9$  & $(6,2)$ & $786{,}809$    & $e_{17}$ & $(0,8)$ & $144{,}942$ \\
+$e_2$ & $(1,2)$ & $791{,}953$    & $e_{10}$ & $(5,7)$ & $1{,}566{,}025$ & $e_{18}$ & $(1,8)$ & $147{,}191$ \\
+$e_3$ & $(0,3)$ & $46{,}225$     & $e_{11}$ & $(6,7)$ & $1{,}523{,}445$ & $e_{19}$ & $(4,3)$ & $68{,}735$  \\
+$e_4$ & $(1,3)$ & $56{,}305$     & $e_{12}$ & $(0,7)$ & $1{,}559{,}085$ & $e_{20}$ & $(4,9)$ & $5{,}603$   \\
+$e_5$ & $(2,3)$ & $565{,}166$    & $e_{13}$ & $(2,7)$ & $2{,}404{,}740$ & $e_{21}$ & $(5,9)$ & $34{,}990$  \\
+$e_6$ & $(4,5)$ & $41{,}231$     & $e_{14}$ & $(4,8)$ & $177{,}571$    & $e_{22}$ & $(6,9)$ & $9{,}846$   \\
+$e_7$ & $(4,6)$ & $14{,}892$     & $e_{15}$ & $(5,8)$ & $147{,}336$    & $e_{23}$ & $(7,9)$ & $1{,}521{,}022$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Independently of the Lean proof, $310$-digit \texttt{mpmath} refinement certifies all $390$ fixed-$K_4$ real solutions to maximum relative edge-length residual $1.27 \times 10^{-310}$, minimum Jacobian determinant $\min |\det J| = 6.13 \times 10^{46}$, and minimum pairwise Euclidean separation $9.9551$ in $\RR^{18}$ ($16.4\,\mathrm{s}$). Reflecting across $z = 0$ maps $p_3 = (62, 150, 141)$ to $(62, 150, -141)$, yielding $780$ pairwise distinct real $\SE(3)$ embeddings.
+
+\section{Discovery Pipeline: Generalized Coupler Moves, 4D Sphere-Stabbing, and Safe-Cone Dietmaier Continuation}
+
+A striking structural feature shared by both our $G_{160}$ witness ($90.0\%$ real) and our $G_{1664}$ witness ($46.9\%$ real) is a \emph{nested orthogonal-shell hierarchy}: a compact core cluster surrounded by three shell vertices placed along nearly orthogonal axes at geometric radii (in $G_{160}$: $v_5, v_4, v_7$ at radii $2.4, 4.2, 5.9$ with mutual angles $75^\circ, 89^\circ, 93^\circ$; in $G_{1664}$: $v_8, v_2, v_7$ at radii $375, 859, 1212$ with $\angle(v_2, v_7) = 95^\circ$). Distant shell vertices behave locally like planar slices across the inner core, allowing many $1$-DOF coupler ovals to remain simultaneously real without violating triangle or tetrahedron inequalities. Our search pipeline exploits this geometry through four complementary moves:
+
+\begin{enumerate}
+  \item \textbf{Generalized Degree-$d$ Coupler-Preserving Line-Stabbing ($d \ge 4$).} Extending the degree-$4$ lemma of Bartzos et al.~\cite{BELT2021}, whenever a vertex $u$ of degree $d \ge 4$ has a neighbor $v$ sharing at least $d - 2$ common neighbors $\{w, p_1, \dots, p_{d-3}\}$ (with remaining neighbor $c$), deleting edge $(u, c)$ yields a $1$-DOF linkage whose coupler curve $\mathcal{C}_c$ in the $(v, u, w)$ frame is \emph{identically preserved} as $u$ slides along line $uv$ while simultaneously updating all $d - 1$ incident squared edge lengths:
+  \[
+    \ell_{uv}^2(t) = t^2, \qquad
+    \ell_{uw}^2(t) = x_w^2 + (y_w - t)^2, \qquad
+    \ell_{up_j}^2(t) = (y_{p_j} - t)^2 + \rho_{p_j}^2.
+  \]
+  For each $t$, an exact $O(S \log S)$ sweep-line over the squared distance $\ell_{uc}^2$ finds the maximum real intersection count with $\mathcal{C}_c$. On $G_{1664}$, this unlocks $4$ degree-$5$ moves alongside $7$ degree-$4$ moves and $24$ single-edge moves, driving a beam search (with an anti-collapse ratio guard preventing $\varepsilon \to 0$ vertex-split degeneration) from $0 \to 680 \to 744 \to 764 \to 772$ real embeddings.
+
+  \item \textbf{Four-Dimensional Sphere-Stabbing for $K_4$ Degree-$4$ Vertices.} Whenever a minimally rigid spatial graph $G$ contains a degree-$4$ vertex $u$ whose three other neighbors $(v_0, v_1, v_2)$ form a triangle $K_3$ (so $\{v_0, v_1, v_2, u\}$ is a $K_4$, with fourth neighbor $c$), deleting $u$ together with all four of its incident edges produces a $1$-DOF linkage $H = G \setminus \{u\}$ on $n - 1$ vertices ($3(n-1) - 6 - (3n - 10) = 1$ DOF). Fixing the rigid triangle $(v_0, v_1, v_2)$ in $\RR^3$, the coupler curve $\mathcal{C}_c \subset \RR^3$ traced by $c$ is \emph{completely independent} of all four parameters $(p_u, R) \in \RR^3 \times \RR_{>0}$! Every sphere $S(p_u, R)$ (with non-zero height $|z_u| > 0$, including limiting planes as $R \to \infty$) intersecting $\mathcal{C}_c$ in $K$ transverse points immediately produces $K$ fixed-$K_4$ real embeddings ($2K$ modulo $\SE(3)$) with
+  \[
+    \ell_{uv_i}^2 = \|p_u - p_{v_i}\|^2 \quad (i = 0,1,2), \qquad \ell_{uc}^2 = R^2.
+  \]
+  This upgrades $1$-parameter line-stabbing to full \textbf{4D sphere-and-plane stabbing} over a fixed $1$-DOF curve (applicable to $G_{448}$, $G_{1664}$, $G_{6400}$, $G_{896}$, and $G_{3712}$). Empirically, incorporating $4\text{D}$ sphere-stabbing into our beam engine improved fresh coupler maxima across every $K_4$-based benchmark ($G_{448}$: $232 \to 248 / 448$; fresh $G_{1664}$: $452 \to 576 / 1664$; $G_{6400}$: $1528 \to 1532 / 6400$) and uncovered a second, independent, well-conditioned chamber of $G_{1664}$ reaching $768 / 1664$ ($384$ fixed-$K_4$) at squared-length ratio $154{:}1$ (log-$L^2$ distance $3.54$ from the $780$ witness).
+
+  \item \textbf{24-Dimensional Safe-Cone Dietmaier Continuation.} Starting from coupler local maxima ($772$ on $G_{1664}$, or $744$ on the secondary chamber), we ran complex monodromy loops to track complex conjugate root pairs alongside all real roots ($>810/832$ roots tracked), computed exact log-length gradients of $\|\mathrm{Im}(x_j)\|^2$ for all complex pairs and pairwise-separation gradients for the closest real pairs, projected complex descent directions into the safe cone avoiding real fold-wall collisions, and pulled complex pairs onto $\RR$ in all $24$ dimensions simultaneously~\cite{Dietmaier1998}. This broke $G_{1664}$ across $386 \to 388 \to 390$ fixed-$K_4$ roots ($780$ total $\SE(3)$ embeddings) and pushed the secondary chamber $372 \to 384$ ($768$ embeddings) in $90$ steps.
+
+  \item \textbf{Scale-Invariant Chebyshev Chamber Inflation and Rationalization.} Softmax maximin ascent on the $28$ closest real root pairs doubled the scale-invariant minimum separation of the $780$-embedding witness from $7.97 \times 10^{-3}$ to $1.54 \times 10^{-2}$, enabling clean rounding at scale $Q = 725$ to the small exact integers of Table~\ref{tab:g1664-witness} with $\min \sigma(J) = 6.46 \times 10^{-4}$ (unit scale) and $\min |\det J| = 6.13 \times 10^{46}$ (integer scale).
+\end{enumerate}
+
+\section{Two Unconditional Pure-Kernel Lean 4.36.0 Certification Engines}\label{sec:lean}
+
+Both Theorems~\ref{thm:g160} and~\ref{thm:g1664} are formalized unconditionally in Lean~4.36.0 with Mathlib using two complementary pure-kernel certification engines tailored to the dimension and algebraic structure of each graph.
+
+\subsection{\texttt{SpatialG160} (9 modules): 80-bit dyadic Weierstrass intervals and diagonal dominance}
+
+For $G_{160}$, the $1$-dimensional Weierstrass reduction permits an explicit interval-arithmetic proof across $9$ Lean modules:
+\begin{itemize}
+  \item \textbf{80-bit outward-rounded dyadic intervals} (\texttt{DyadicIv.lean}): integer-backed dyadic intervals at binary scale $S = 2^{80}$ with witness-checked square roots (\texttt{checkSqrtPos}, verifying $r_{\mathrm{lo}}^2 \le a_{\mathrm{lo}} \cdot 2^{80}$ and $a_{\mathrm{hi}} \cdot 2^{80} \le r_{\mathrm{hi}}^2$ via GMP integer arithmetic).
+  \item \textbf{IVT root extraction and disjointness} (\texttt{Geometry.lean}, \texttt{WitnessBoxes.lean}, \texttt{Embeddings144.lean}): $72$ certified dyadic brackets $[t_{\mathrm{lo}}/2^{80}, t_{\mathrm{hi}}/2^{80}] \subset (0, \infty)$ with pure-kernel \texttt{decide} sign-change checks and all $\binom{72}{2} = 2{,}556$ pairwise disjointness checks; Mathlib's \texttt{intermediate\_\allowbreak value\_Icc} extracts $72$ exact positive-$z_7$ embeddings, doubled to $144$ by $z$-reflection.
+  \item \textbf{Preconditioned minimal infinitesimal rigidity} (\texttt{RigidityCore.lean} and \texttt{Rigidity\allowbreak Certs.lean}): for each of the $72$ enclosures, a $20$-bit integer approximate inverse $R_k \approx J_{15}(E_k)^{-1}$ certifies strict row-diagonal dominance of $R_k \cdot J_{15}(\texttt{emb\_k})$ by pure-kernel \texttt{decide} ($> 355\times$ safety ratio). The formalized Levy--Desplanques theorem plus finite-dimensional rank-nullity prove bijectivity of $J_{15}$ (hence both infinitesimal rigidity and surjectivity of the rigidity map), transferred to all $144$ embeddings by $z$-reflection.
+\end{itemize}
+
+\subsection{\texttt{SpatialG1664} (16 modules): zero-calculus quadratic Banach--Krawczyk contraction}
+
+For $G_{1664}$, no $1$-dimensional closed-form radical parameterization exists; instead, the $18$ free-edge equations $F : \RR^{18} \to \RR^{18}$ in $x = (p_4, \dots, p_9) \in \RR^{18}$ are \emph{purely quadratic polynomials with exact integer coefficients}. This unlocks a dramatically simpler, zero-calculus, zero-interval-arithmetic certification theorem inside Lean: for every $x, y \in \RR^{18}$, exact polynomial expansion gives the midpoint identity
+\[
+  F(x) - F(y) = DF\!\left(\frac{x + y}{2}\right)(x - y),
+\]
+and since every edge touches at most two free vertices (six coordinates),
+\[
+  \bigl\|(DF(z) - DF(c))\,v\bigr\|_\infty \le 24\,\|z - c\|_\infty\,\|v\|_\infty.
+\]
+
+\begin{proposition}[Unified Quadratic Krawczyk Theorem --- \texttt{SpatialG1664.krawczyk\_\allowbreak abstract}]
+Let $c \in \RR^{18}$, $A \in \RR^{18 \times 18}$, and $r > 0$. If for every row $i \in \{0, \dots, 17\}$,
+\[
+  \bigl|(A F(c))_i\bigr| \le \frac{r}{2}
+  \qquad\text{and}\qquad
+  \sum_{k=0}^{17} \bigl|\delta_{ik} - (A\,DF(c))_{ik}\bigr|
+  + 24\,r \sum_{j=0}^{17} |A_{ij}| \le \frac{1}{2},
+\]
+then $T(x) = x - A F(x)$ is a $\frac{1}{2}$-contraction mapping $\overline{B}_\infty(c, r)$ into itself. By Mathlib's Banach fixed-point theorem (\texttt{ContractingWith.exists\_fixedPoint'}), there exists a unique $x^* \in \overline{B}_\infty(c, r)$ with $T(x^*) = x^*$; moreover $\|I - A\,DF(x^*)\|_\infty \le \frac{1}{2} < 1$ implies that both $A$ and $DF(x^*)$ are invertible, simultaneously certifying $F(x^*) = 0$ and bijectivity of $DF(x^*)$ (exact minimal infinitesimal rigidity).
+\end{proposition}
+
+At dyadic scales $c = c_{\mathrm{int}} / 2^{48}$, $A = A_{\mathrm{int}} / 2^{24}$, and $r = 2^{-28}$, all $390$ certificates (split across $10$ parallel shards \texttt{Certs0.lean}--\texttt{Certs9.lean}) pass pure-kernel \texttt{decide} with $> 550\times$ contraction margin ($\max \kappa = 9.03 \times 10^{-4} \le 0.5$) and $> 10^6\times$ self-map margin ($\max \|AF(c)\|_\infty / r = 4.77 \times 10^{-7} \le 0.5$). Sorting the $390$ midpoints by coordinate $0$ ($x$-coordinate of $p_4$) yields a minimum adjacent gap of $1.307 \times 10^{11} > 62{,}336 \cdot (2r \cdot 2^{48})$, certifying pairwise disjointness of all $390$ balls in $O(N)$ ($389$ kernel comparisons).
+
+\subsection{Fan-gluing preservation and axiom audit}
+
+In both packages (\texttt{Asymptotic.lean}), gluing $k$ copies of the base graph along its rigid $K_3$ or $K_4$ base preserves both infinitesimal rigidity (any flex vanishing on the base restricts to a base-fixing flex on each copy and hence vanishes identically) and edge independence (prescribing any velocity vector on all edges reduces first to the base edges and then independently to each copy). Table~\ref{tab:lean-summary} summarizes both formalizations and independent checks; every exported theorem in both repositories depends exclusively on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero \texttt{native\_decide}, and green GitHub Actions CI.
+
+\begin{table}[h]
+\centering\scriptsize
+\caption{Comparison of the two unconditional Lean~4.36.0 certification packages and independent checks.}
+\label{tab:lean-summary}
+\smallskip
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}X@{}}
+\toprule
+Package & Method & Certified Guarantee & Build & Independent Check \\
+\midrule
+\texttt{SpatialG160} (9 mods) & 80-bit dyadic IVT + Levy--Desplanques & $144$ emb.\ ($G_{160}$), $144^k$ (\texttt{FanG160}), minimal rigidity, $144^{1/5} > 2.70192$ & $\sim 70\,\mathrm{s}$ & 280-dp \texttt{mpmath} ($1.6\times 10^{-272}$) + 3 Rust root/PCS certifiers \\
+\addlinespace
+\texttt{SpatialG1664} (16 mods) & Zero-calculus quadratic Banach--Krawczyk & $780$ emb.\ ($G_{1664}$), $2\cdot 390^k$ (\texttt{FanG1664}), minimal rigidity, $390^{1/6} > 2.70298$ & $\sim 90\,\mathrm{s}$ & 310-dp \texttt{mpmath} ($1.3\times 10^{-310}$) + exact $G_{1664}$ isomorphism check \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion: Progression, Reality Ratio, and Open Headroom}
+
+Table~\ref{tab:progression} places both Lean-certified bounds alongside Bartzos et al.'s $2018\text{--}2023$ record and the higher-ceiling spatial graphs cataloged by Grasegger, Koutschan, and Tsigaridas~\cite{GKT2020} and Grasegger~\cite{Grasegger2025}.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Progression of real $3\text{D}$ asymptotic lower bounds and complex ceilings from~\cite{GKT2020,Grasegger2025}.}
+\label{tab:progression}
+\smallskip
+\begin{tabular}{@{}llccrrrr@{}}
+\toprule
+Work & Graph & $|V|$ & Base & Real / Complex & Reality & Real Rate & Ceiling \\
+\midrule
+Bartzos et al.~\cite{BELT2018,BELT2021} & $G_{160}$ & $8$ & $K_3$ & $132 / 160$ & $82.5\%$ & $2.65532$ & $2.75946$ \\
+\textbf{This work (Stage 1)} & $G_{160}$ & $8$ & $K_3$ & $\mathbf{144 / 160}$ & $\mathbf{90.0\%}$ & $\mathbf{2.70192}$ & $2.75946$ \\
+\textbf{This work (Stage 2)} & $G_{1664}$ & $10$ & $K_4$ & $\mathbf{780 / 1664}$ & $\mathbf{46.9\%}$ & $\mathbf{2.70299}$ & $3.06681$ \\
+\midrule
+Open target~\cite{GKT2020} & $G_{448}$ & $9$ & $K_4$ & $248^* / 448$ & $55.4\%$ & $2.62231$ & $2.95155$ \\
+Open target~\cite{GKT2020} & $G_{640}$ ($J_{51}$) & $9$ & $K_3$ & $292^* / 640$ & $45.6\%$ & $2.57571$ & $2.93560$ \\
+Open target~\cite{GKT2020} & $G_{2560}$ ($J_{17}$) & $10$ & $K_3$ & $364^* / 2560$ & $14.2\%$ & $2.32205$ & $3.06826$ \\
+Open target~\cite{Grasegger2025} & $G_{54272}$ (icosa.) & $12$ & $K_3$ & --- / $54272$ & --- & --- & $3.35787$ \\
+\bottomrule
+\end{tabular}
+\smallskip
+
+\scriptsize $^*$Numerical heuristic maxima from our $4\text{D}$ sphere-stabbing / coupler experiments (not Lean-certified).
+\end{table}
+
+Three honest observations frame the mathematical landscape going forward:
+\begin{enumerate}
+  \item \textbf{Magnitude of the two steps.} The main quantitative leap is Stage~1 ($2.65532 \to 2.70192$, $+1.75\%$), whereas Stage~2 ($2.70192 \to 2.70299$, $+0.04\%$) is a fourth-decimal refinement. Its chief significance is demonstrating that $10$-vertex graphs already overtake the $8$-vertex bound even while realizing less than half of their complex roots.
+  \item \textbf{Symmetry slices versus asymmetric coupler geometry.} Although $G_{160}$ ($|\mathrm{Aut}| = 8$, $4$ edge orbits), $G_{640}$ ($J_{51}$, $|\mathrm{Aut}| = 12$, $3$ orbits), $G_{2560}$ ($J_{17}$, $|\mathrm{Aut}| = 16$, $3$ orbits), and the icosahedron $G_{54272}$ ($|\mathrm{Aut}| = 120$, $1$ orbit) possess rich automorphism groups, our global parameter-homotopy scans reveal that maximal symmetry slices ($D_{2d}$ on $G_{160}$, $D_{3h}$ on $G_{640}$, $\ZZ_2$ on $G_{448}$) suffer Bricard-like flexible/singular degeneracies, while non-degenerate chiral subgroups ($C_3$ on $G_{640}$, $6\text{D}$) and unstructured global evolutionary search saturate around $30\text{--}50\%$ reality. Reaching $80\text{--}90\%$ reality appears to require strongly asymmetric multi-shell coupler geometries.
+  \item \textbf{Wide open headroom past $3^n$.} Realizing $75\text{--}90\%$ of the complex embeddings on $G_{1664}$ ($1248\text{--}1498$ of $1664$) or $G_{2560}$ ($1920\text{--}2304$ of $2560$) would push $R_3(n)$ past $2.92^n\text{--}3.02^n$; even $36.3\%$ reality on the $12$-vertex icosahedron $G_{54272}$ ($19{,}683$ of $54{,}272$) suffices to cross $3^n$. Developing chamber-escaping global continuation or $2$-DOF coupler-surface methods capable of accessing those high-reality chambers remains the central open computational challenge, while whether $r_3(G_{160}) = 160$ also remains open~\cite{BELT2021}.
+\end{enumerate}
+
+\paragraph{Code, Data, and Formal Proofs.}
+Both Lean~4.36.0 formalizations, integer witnesses, and verification scripts are publicly archived:
+\begin{itemize}
+  \item \textbf{Stage 1 ($G_{160}$, 144 embeddings):} \href{https://github.com/ivan-fr/spatial-g160-records}{\texttt{github.com/ivan-fr/spatial-g160-records}}\\
+  (Zenodo DOI: \texttt{10.5281/zenodo.24747112}).
+  \item \textbf{Stage 2 ($G_{1664}$, 780 embeddings):} \href{https://github.com/ivan-fr/spatial-g1664-records}{\texttt{github.com/ivan-fr/spatial-g1664-records}}.
+\end{itemize}
+
+\begin{thebibliography}{11}
+
+\bibitem{AsimowRoth1978}
+L.~Asimow and B.~Roth,
+\emph{The rigidity of graphs},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{245} (1978), 279--289.
+
+\bibitem{Bartzos2023}
+E.~Bartzos,
+\emph{Bounds on the maximal number of graph embeddings},
+Ph.D.\ thesis, National and Kapodistrian University of Athens / HAL, 2023.
+
+\bibitem{BELT2018}
+E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas,
+\emph{On the maximal number of real embeddings of spatial minimally rigid graphs},
+Proc.\ ISSAC 2018, ACM, pp.~55--62, arXiv:1805.00441.
+
+\bibitem{BELT2021}
+E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas,
+\emph{On the maximal number of real embeddings of minimally rigid graphs in $\RR^2$, $\RR^3$ and $S^2$},
+J.\ Symbolic Comput.\ \textbf{102} (2021), 189--208, arXiv:1811.12800.
+
+\bibitem{BorceaStreinu2004}
+C.~Borcea and I.~Streinu,
+\emph{The number of embeddings of minimally rigid graphs},
+Discrete Comput.\ Geom.\ \textbf{31} (2004), 287--303.
+
+\bibitem{Capco2018}
+J.~Capco, M.~Gallet, G.~Grasegger, C.~Koutschan, N.~Lubbes, and J.~Schicho,
+\emph{The number of realizations of a Laman graph},
+SIAM J.\ Appl.\ Algebra Geom.\ \textbf{2} (2018), no.~1, 94--125.
+
+\bibitem{Dietmaier1998}
+P.~Dietmaier,
+\emph{The Stewart--Gough platform of general geometry can have 40 real postures},
+in \emph{Advances in Robot Kinematics: Analysis and Control}, Kluwer, 1998, pp.~7--16.
+
+\bibitem{EmirisMoroz2013}
+I.~Z.~Emiris and G.~Moroz,
+\emph{The assembly modes of rigid 11-bar linkages},
+Proc.\ IFToMM Workshop on Computational Kinematics, 2013.
+
+\bibitem{GKT2020}
+G.~Grasegger, C.~Koutschan, and E.~Tsigaridas,
+\emph{Lower bounds on the number of realizations of rigid graphs},
+Exp.\ Math.\ \textbf{29} (2020), no.~2, 125--136, arXiv:1710.08237.
+
+\bibitem{Grasegger2025}
+G.~Grasegger,
+\emph{Explorations on the number of realizations of minimally rigid graphs},
+arXiv:2502.04736 (2025).
+
+\bibitem{JacksonOwen2019}
+B.~Jackson and J.~C.~Owen,
+\emph{Equivalent realisations of a rigid graph},
+Discrete Appl.\ Math.\ \textbf{256} (2019), 42--58.
+
+\end{thebibliography}
+
+\end{document}
