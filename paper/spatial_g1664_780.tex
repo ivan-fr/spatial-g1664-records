@@ -1,0 +1,167 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{array}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{780 Minimally Infinitesimally Rigid Real Embeddings of $G_{1664}$ in $\mathbb{R}^3$\\
+and a Lean-Certified Asymptotic Lower Bound $\Omega(390^{|V|/6}) = \Omega(2.70298^{|V|})$}
+
+\author{Ivan Besevic\\
+\small ESIEE-IT, Pontoise, France\\
+\small \texttt{ivan.besevic@edu.esiee-it.fr} \quad ORCID: \texttt{0009-0004-4124-1465}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct an exact small-integer squared edge-length witness for the $10$-vertex, $24$-edge minimally rigid spatial graph $G_{1664}$ (graph code $4894450217603$, containing a $K_4$ base and admitting $c_3(G_{1664}) = 1664$ complex embeddings modulo $SE(3)$) with an exact integer tetrahedron base $p_0 = (0,0,0)$, $p_1 = (180,0,0)$, $p_2 = (108,887,0)$, $p_3 = (62,150,141)$ and all $24$ squared edge lengths in $[5{,}603,\; 2{,}404{,}740]$. We prove unconditionally in Lean~4.36.0 (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) that this witness admits at least \textbf{780} pairwise distinct real embeddings in $\mathbb{R}^3$ modulo $SE(3)$ (\textbf{390} per orientation of the $K_4$ base), and that every single embedding is \textbf{minimally infinitesimally rigid} (both infinitesimally rigid and edge-independent).
+
+Gluing $k$ copies of $G_{1664}$ along their shared rigid $K_4$ tetrahedron yields a family of $(6k+4)$-vertex, $(18k+6)$-edge spatial graphs $\mathrm{FanG}_{1664}(k)$ (satisfying $|E| + 6 = 3|V|$) with at least $2 \cdot 390^k$ pairwise distinct, Lean-certified minimally infinitesimally rigid real embeddings in $\mathbb{R}^3$ modulo $SE(3)$. This establishes a new unconditional asymptotic lower bound of
+\[
+  \Omega\!\left(390^{|V|/6}\right) \approx \Omega\!\left(2.7029879^{|V|}\right),
+\]
+strictly improving both the published $2018\text{--}2023$ record $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$ of Bartzos, Emiris, Legerský, and Tsigaridas and our prior Lean-certified $G_{160}$ record $\Omega(144^{|V|/5}) \approx \Omega(2.70192^{|V|})$. Our discovery combines a generalized degree-$d$ coupler-preserving line-stabbing lemma ($d \ge 4$) with $24$-dimensional safe-cone Dietmaier continuation and Chebyshev chamber inflation; formal certification uses a pure-polynomial, zero-calculus quadratic Banach--Krawczyk contraction proof over $\mathbb{R}^{18}$ paired with $O(N)$ sorted-coordinate separation.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+A classical problem in distance geometry and algebraic rigidity theory asks for the maximum number of pairwise distinct real embeddings (modulo direct rigid motions $SE(3)$) of a minimally rigid ($3$-Laman / Maxwell-sparse) graph $G = (V, E)$ with $|E| = 3|V| - 6$ in $\mathbb{R}^3$. Grasegger, Koutschan, and Tsigaridas~\cite{GKT2020} established sharp complex embedding counts $c_3(G)$ and introduced $K_3$-fan and $K_4$-fan gluing constructions to translate high-multiplicity small graphs into exponential asymptotic lower bounds $\Omega(\alpha^{|V|})$ on the maximum number of real embeddings.
+
+On $8$ vertices, Bartzos, Emiris, Legerský, and Tsigaridas~\cite{BELT2018,BELT2021,Bartzos2023} realized $132$ of the $160$ complex embeddings of $G_{160}$ (a $K_3$-based graph), yielding the long-standing asymptotic lower bound $\Omega(132^{|V|/5}) \approx \Omega(2.65532^{|V|})$. In our prior work~\cite{Besevic2026G160}, we realized $144/160$ embeddings of $G_{160}$ with a Lean-certified exact Heron witness, advancing the bound to $\Omega(144^{|V|/5}) \approx \Omega(2.701920^{|V|})$.
+
+Going further requires breaking out of $8$-vertex graphs into $10$-vertex $K_4$-based graphs with higher complex ceilings. In particular, the $10$-vertex, $24$-edge graph $G_{1664}$ (encoded as $4894450217603$ in the $63$-fan family of~\cite{GKT2020,Grasegger2025}) has $c_3(G_{1664}) = 1664$ complex $SE(3)$ embeddings ($832$ extensions per orientation of its $K_4$ base) and complex asymptotic ceiling $832^{1/6} \approx 3.06681$. Realizing more than $144^{6/5} \approx 389.08$ extensions per $K_4$ orientation — i.e., at least $390$ fixed-$K_4$ real extensions ($780$ total $SE(3)$ embeddings) — strictly surpasses the $G_{160}$ record.
+
+\begin{theorem}[Main Theorem — Formalized in Lean~4.36.0]
+\label{thm:main}
+Let $G_{1664} = (V, E)$ be the $10$-vertex, $24$-edge graph of Table~\ref{tab:witness} (isomorphic to graph code $4894450217603$) equipped with the exact integer squared edge lengths $\ell_e^2 \in \mathbb{Z}_{>0}$ listed in Table~\ref{tab:witness}. Then:
+\begin{enumerate}
+  \item (\texttt{SpatialG1664.g1664\_has\_780\_minimally\_rigid\_embeddings}) $G_{1664}$ admits at least \textbf{$780$} pairwise distinct $SE(3)$-normalized real embeddings in $\mathbb{R}^3$ ($390$ with positively oriented $K_4$ base $p_3 = (62,150,141)$ and $390$ mirror embeddings with $p_3 = (62,150,-141)$), every one of which is \textbf{minimally infinitesimally rigid} (both infinitesimally rigid and with surjective rigidity map).
+  \item (\texttt{SpatialG1664.fan\_g1664\_asymptotic\_lower\_bound}) For every $k \in \mathbb{N}$, gluing $k$ copies of $G_{1664}$ along their shared $K_4$ base produces a graph $\mathrm{FanG}_{1664}(k)$ with $|V| = 6k + 4$ vertices, $|E| = 18k + 6$ edges ($|E| + 6 = 3|V|$), and at least $2 \cdot 390^k$ pairwise distinct $SE(3)$-normalized real embeddings in $\mathbb{R}^3$, every single one certified minimally infinitesimally rigid (so removing any edge creates a strictly non-trivial infinitesimal flex).
+  \item (\texttt{SpatialG1664.asymptotic\_growth\_rate\_record}) The resulting asymptotic growth base satisfies the certified strict separation
+  \[
+    132^{1/5} < 2.65533, \qquad
+    144^{1/5} < 2.70193 < 2.70298 < 390^{1/6}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Formalization Scope vs.\ Classical Generic Rigidity]
+Our Lean~4.36.0 proof unconditionally certifies exact existence, pairwise distinctness modulo $SE(3)$, exact infinitesimal rigidity, and exact surjectivity of the rigidity map (edge independence / minimal infinitesimal rigidity) at every one of the $2 \cdot 390^k$ embeddings of $\mathrm{FanG}_{1664}(k)$. By the classical Asimow--Roth theorem~\cite{AsimowRoth1978}, the existence of even one minimally infinitesimally rigid realization of $\mathrm{FanG}_{1664}(k)$ in $\mathbb{R}^3$ immediately implies that $\mathrm{FanG}_{1664}(k)$ is generically minimally rigid in $\mathbb{R}^3$.
+\end{remark}
+
+\section{Exact Integer $K_4$ Witness for $G_{1664}$}
+
+Fixing the $K_4$ base on vertices $\{0, 1, 2, 3\}$ at exact integer coordinates
+\[
+  p_0 = (0, 0, 0), \qquad
+  p_1 = (180, 0, 0), \qquad
+  p_2 = (108, 887, 0), \qquad
+  p_3 = (62, 150, 141)
+\]
+breaks the entire $SE(3)$ group on the non-degenerate base triangle $(p_0, p_1, p_2)$ (proved unconditionally in \texttt{SpatialG1664.se3\_fixing\_base\_is\_id}) while giving non-zero signed tetrahedron volume $\det(p_1 - p_0,\, p_2 - p_0,\, p_3 - p_0) = 180 \cdot 887 \cdot 141 = 22{,}512{,}060$. Under the relabeling $[3,4,5,8,0,1,2,6,7,9]$ (mapping our vertex labels $0\dots 9$ into the canonical vertex ordering of code $4894450217603$), all $24$ edges and their exact positive integer squared lengths $\ell_e^2$ are given in Table~\ref{tab:witness}.
+
+\begin{table}[h]
+\centering
+\caption{Exact integer squared edge lengths $\ell_e^2$ for $G_{1664}$ ($Q = 725$, all $\ell_e^2 \in [5{,}603,\; 2{,}404{,}740]$). Edges $e_0\text{--}e_5$ form the rigid integer $K_4$ base on $\{0,1,2,3\}$; edges $e_6\text{--}e_{23}$ are the $18$ free-vertex constraints.}
+\label{tab:witness}
+\smallskip
+\begin{tabular}{@{}clr@{\qquad}clr@{\qquad}clr@{}}
+\toprule
+Idx & Edge & $\ell_e^2$ & Idx & Edge & $\ell_e^2$ & Idx & Edge & $\ell_e^2$ \\
+\midrule
+$e_0$ & $(0,1)$ & $32{,}400$     & $e_8$  & $(5,1)$ & $35{,}871$     & $e_{16}$ & $(6,8)$ & $135{,}625$ \\
+$e_1$ & $(0,2)$ & $798{,}433$    & $e_9$  & $(6,2)$ & $786{,}809$    & $e_{17}$ & $(0,8)$ & $144{,}942$ \\
+$e_2$ & $(1,2)$ & $791{,}953$    & $e_{10}$ & $(5,7)$ & $1{,}566{,}025$ & $e_{18}$ & $(1,8)$ & $147{,}191$ \\
+$e_3$ & $(0,3)$ & $46{,}225$     & $e_{11}$ & $(6,7)$ & $1{,}523{,}445$ & $e_{19}$ & $(4,3)$ & $68{,}735$  \\
+$e_4$ & $(1,3)$ & $56{,}305$     & $e_{12}$ & $(0,7)$ & $1{,}559{,}085$ & $e_{20}$ & $(4,9)$ & $5{,}603$   \\
+$e_5$ & $(2,3)$ & $565{,}166$    & $e_{13}$ & $(2,7)$ & $2{,}404{,}740$ & $e_{21}$ & $(5,9)$ & $34{,}990$  \\
+$e_6$ & $(4,5)$ & $41{,}231$     & $e_{14}$ & $(4,8)$ & $177{,}571$    & $e_{22}$ & $(6,9)$ & $9{,}846$   \\
+$e_7$ & $(4,6)$ & $14{,}892$     & $e_{15}$ & $(5,8)$ & $147{,}336$    & $e_{23}$ & $(7,9)$ & $1{,}521{,}022$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discovery Pipeline: Generalized Degree-$d$ Coupler Moves and Safe-Cone Dietmaier Continuation}
+
+Our numerical search discovered the $780$-embedding basin via a three-stage pipeline:
+\begin{enumerate}
+  \item \textbf{Generalized Degree-$d$ Coupler-Preserving Line-Stabbing ($d \ge 4$).} Extending the degree-$4$ coupler-curve optimization of Bartzos et al.~\cite{BELT2021}: whenever a vertex $u$ of degree $d \ge 4$ has a neighbor $v$ sharing at least $d - 2$ common neighbors $\{w, p_1, \dots, p_{d-3}\}$ (with remaining neighbor $c$), deleting edge $(u, c)$ yields a $1$-DOF linkage whose coupler curve $\mathcal{C}_c$ is \emph{identically preserved} as $u$ slides along line $uv$ while simultaneously updating all $d - 1$ incident squared edge lengths $\ell_{uv}^2(t) = t^2$, $\ell_{uw}^2(t) = x_w^2 + (y_w - t)^2$, $\ell_{up_j}^2(t) = (y_{p_j} - t)^2 + \rho_{p_j}^2$. On $G_{1664}$, this unlocks $4$ new degree-$5$ moves alongside $7$ degree-$4$ moves and $24$ single-edge moves, driving a bipolar spherical hierarchy from $0 \to 680 \to 744 \to 764 \to 772$ real embeddings.
+  \item \textbf{$24$-Dimensional Safe-Cone Dietmaier Continuation.} Starting from the $772$-embedding ($386$ fixed-$K_4$) coupler local maximum, we computed fixed-$K_4$ monodromy loops to track complex conjugate root pairs alongside all real roots, ranked complex pairs by safe-cone compatibility with the closest real fold walls, and pulled complex pairs onto $\mathbb{R}$ in all $24$ log-edge-length dimensions simultaneously, breaking through $386 \to 388 \to 390$ fixed-$K_4$ real extensions ($780$ total $SE(3)$ embeddings).
+  \item \textbf{Scale-Invariant Chebyshev Chamber Inflation and Integer Rationalization.} Softmax maximin ascent on the $28$ closest real root pairs doubled the scale-invariant minimum separation from $7.97 \times 10^{-3}$ to $1.54 \times 10^{-2}$, enabling clean rounding at scale $Q = 725$ to the small exact integers of Table~\ref{tab:witness} with minimum Jacobian singular value $6.46 \times 10^{-4}$ (unit scale) and $\min |\det J| = 6.13 \times 10^{46}$ (integer scale).
+\end{enumerate}
+
+\section{Unconditional Certification via Zero-Calculus Quadratic Banach--Krawczyk Contraction}
+
+Because the $K_4$ base coordinates $p_0, p_1, p_2, p_3 \in \mathbb{Z}^3$ and squared edge lengths $\ell_e^2 \in \mathbb{Z}_{>0}$ are exact integers, the $18$ free-edge equations $F : \mathbb{R}^{18} \to \mathbb{R}^{18}$ in $x = (p_4, \dots, p_9) \in \mathbb{R}^{18}$ are \emph{purely quadratic polynomials with integer coefficients}. Consequently, for every $x, y \in \mathbb{R}^{18}$ the exact algebraic midpoint identity
+\[
+  F(x) - F(y) = DF\!\left(\frac{x + y}{2}\right)(x - y)
+\]
+holds identically by polynomial expansion, and the Lipschitz deviation of $DF$ satisfies
+\[
+  \bigl\|(DF(z) - DF(c))\,v\bigr\|_\infty \le 24\,\|z - c\|_\infty\,\|v\|_\infty
+\]
+since each edge touches at most two free vertices (six coordinates).
+
+\begin{proposition}[Unified Quadratic Krawczyk Theorem (\texttt{SpatialG1664.krawczyk\_abstract})]
+Let $c \in \mathbb{R}^{18}$, $A \in \mathbb{R}^{18 \times 18}$, and $r > 0$. If for every row $i \in \{0, \dots, 17\}$,
+\[
+  \bigl|(A F(c))_i\bigr| \le \frac{r}{2}
+  \qquad\text{and}\qquad
+  \sum_{k=0}^{17} \bigl|\delta_{ik} - (A\,DF(c))_{ik}\bigr|
+  + 24\,r \sum_{j=0}^{17} |A_{ij}| \le \frac{1}{2},
+\]
+then $T(x) = x - A F(x)$ is a $\frac{1}{2}$-contraction mapping the closed $\ell_\infty$ ball $\overline{B}_\infty(c, r)$ into itself. By Banach's fixed-point theorem (\texttt{ContractingWith.exists\_fixedPoint'}), there exists a unique $x^* \in \overline{B}_\infty(c, r)$ with $T(x^*) = x^*$; moreover, $\|I - A\,DF(x^*)\|_\infty \le \frac{1}{2} < 1$ implies that both $A$ and $DF(x^*)$ are invertible, hence simultaneously $F(x^*) = 0$ and $DF(x^*)$ is bijective.
+\end{proposition}
+
+With dyadic scales $c = c_{\mathrm{int}} / 2^{48}$, $A = A_{\mathrm{int}} / 2^{24}$, and $r = 2^{-28}$, every one of the $390$ certificates satisfies the exact integer inequalities with $> 550\times$ contraction margin ($\max \kappa = 9.03 \times 10^{-4} \le 0.5$) and $> 10^6\times$ self-map margin ($\max \|AF(c)\|_\infty / r = 4.77 \times 10^{-7} \le 0.5$). Sorting the $390$ midpoints by coordinate $0$ ($x$-coordinate of vertex $4$) yields a minimum adjacent gap of $1.307 \times 10^{11} > 62{,}336 \cdot (2r \cdot 2^{48})$, certifying strict pairwise disjointness of all $390$ balls in $389$ kernel comparisons.
+
+\begin{table}[h]
+\centering\small
+\caption{Summary of independent verification layers for $G_{1664}$ ($390$ fixed-$K_4$ / $780$ $SE(3)$ embeddings).}
+\label{tab:verify}
+\smallskip
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Layer & Scope & Certified Metric & Time \\
+\midrule
+\textbf{Lean 4.36.0} & $10$ shards + theory & $780$ emb., $2\cdot 390^k$ fan, minimal rigidity & $\sim 90\text{ s}$ \\
+\textbf{310-dp \texttt{mpmath}} & $390 \times 18$ eqs & Max rel.\ res.\ $1.27\times 10^{-310}$, $\min|\det J|=6.13\times 10^{46}$ & $16.4\text{ s}$ \\
+\textbf{Axiom audit} & All $5$ main thms & $0$ \texttt{sorry}, $0$ \texttt{native\_decide}, standard $3$ axioms & $< 1\text{ s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{AsimowRoth1978}
+L.~Asimow and B.~Roth, \emph{The rigidity of graphs}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{245} (1978), 279--289.
+
+\bibitem{BELT2018}
+E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas, \emph{On the maximal number of real embeddings of spatial minimally rigid graphs}, Proc.\ ISSAC 2018, ACM, pp.~55--62, arXiv:1805.00441.
+
+\bibitem{BELT2021}
+E.~Bartzos, I.~Z.~Emiris, J.~Legerský, and E.~Tsigaridas, \emph{On the maximal number of real embeddings of spatial minimally rigid graphs}, J.\ Symbolic Comput.\ \textbf{102} (2021), 189--208.
+
+\bibitem{Bartzos2023}
+E.~Bartzos, \emph{Algebraic and geometric aspects of distance geometry and rigidity theory}, PhD thesis, National and Kapodistrian University of Athens, 2023.
+
+\bibitem{Besevic2026G160}
+I.~Besevic, \emph{Spatial $G_{160}$: 144 minimally rigid real embeddings in $\mathbb{R}^3$ and asymptotic lower bound $\Omega(2.70192^{|V|})$}, Zenodo (2026), DOI: \texttt{10.5281/zenodo.24747112}.
+
+\bibitem{GKT2020}
+G.~Grasegger, C.~Koutschan, and E.~Tsigaridas, \emph{Lower bounds on the number of realizations of rigid graphs}, Exp.\ Math.\ \textbf{29} (2020), no.~2, 125--136, arXiv:1710.08237.
+
+\bibitem{Grasegger2025}
+G.~Grasegger, \emph{Explorations on the number of realizations of minimally rigid graphs}, arXiv:2502.04736 (2025).
+\end{thebibliography}
+
+\end{document}
