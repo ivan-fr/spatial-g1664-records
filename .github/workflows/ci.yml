@@ -3,6 +3,7 @@ name: Verify Spatial G1664 (Lean 4.36.0 + 300-digit mpmath)
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   verify-python:

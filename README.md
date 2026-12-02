@@ -1,5 +1,6 @@
 # Spatial $G_{1664}$: 780 Minimally Rigid Real Embeddings in $\mathbb{R}^3$ and New World-Record Asymptotic Lower Bound $\Omega(2.70298^{|V|})$
 
+[![CI](https://github.com/ivan-fr/spatial-g1664-records/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/spatial-g1664-records/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue)](lean/SpatialG1664.lean)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-red)](paper/spatial_g1664_780.pdf)
 
