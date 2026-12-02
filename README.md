@@ -1,5 +1,6 @@
 # Spatial $G_{1664}$: 780 Minimally Rigid Real Embeddings in $\mathbb{R}^3$ and Improved Asymptotic Lower Bound $\Omega(2.70298^{|V|})$
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24760365.svg)](https://doi.org/10.5281/zenodo.24760365)
 [![CI](https://github.com/ivan-fr/spatial-g1664-records/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/spatial-g1664-records/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue)](lean/SpatialG1664.lean)
 [![Unified Paper PDF](https://img.shields.io/badge/Unified_Paper-PDF-red)](paper/spatial_3d_lower_bounds.pdf)
